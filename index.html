@@ -55,12 +55,15 @@
 
         .page {
             width: min(1660px, calc(100vw - 48px));
-            margin: 24px auto;
+            min-height: 100vh;
+            margin: 0 auto;
+            padding: 16px 0 32px;
             display: grid;
             gap: 12px;
         }
 
         .panel {
+            min-width: 0;
             background: var(--am26-panel-strong);
             border: 1px solid var(--am26-border-strong);
             border-radius: var(--radius);
@@ -124,8 +127,8 @@
             align-items: end;
         }
 
-        .grid.cols-7 {
-            grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr auto auto;
+        .grid.cols-8 {
+            grid-template-columns: 1.4fr repeat(5, minmax(0, 1fr)) auto auto;
             align-items: end;
         }
 
@@ -185,7 +188,7 @@
             color: var(--text);
             font-size: 13px;
             white-space: nowrap;
-            transition: all 0.16s ease;
+            transition: background-color var(--am26-motion-hover) var(--am26-motion-ease), border-color var(--am26-motion-hover) var(--am26-motion-ease), color var(--am26-motion-hover) var(--am26-motion-ease), opacity var(--am26-motion-hover) var(--am26-motion-ease);
         }
 
         button:hover:not(:disabled) {
@@ -249,6 +252,7 @@
         }
 
         .table-wrap {
+            min-width: 0;
             border: 1px solid var(--am26-border);
             border-radius: 14px;
             overflow: auto;
@@ -331,6 +335,11 @@
             padding-top: 4px;
             padding-bottom: 4px;
             vertical-align: middle;
+        }
+
+        .shop-table th:first-child,
+        .shop-table td:first-child {
+            overflow: hidden;
         }
 
         .shop-table th:nth-child(-n+8),
@@ -444,12 +453,45 @@
         }
 
         .shop-id-cell {
-            display: inline-flex;
+            display: flex;
             align-items: center;
             gap: 6px;
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .shop-id-block {
+            display: grid;
+            gap: 3px;
+            min-width: 0;
+            max-width: 100%;
+            overflow: hidden;
+        }
+
+        .shop-id-cell strong {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: clip;
+            white-space: nowrap;
+        }
+
+        .shop-id-aliases {
+            color: var(--am26-text-soft);
+            font-size: 11px;
+        }
+
+        .shop-id-merge {
+            flex: 0 0 auto;
+            padding: 2px 6px;
+            border-radius: 7px;
+            border: 1px solid var(--am26-border);
+            background: var(--am26-surface);
+            color: var(--am26-primary);
+            font-size: 11px;
         }
 
         .shop-id-delete {
+            flex: 0 0 auto;
             width: 20px;
             height: 20px;
             padding: 0;
@@ -929,7 +971,7 @@
         @media (max-width: 1024px) {
             .grid.cols-4,
             .grid.cols-6,
-            .grid.cols-7,
+            .grid.cols-8,
             .grid.cols-release-build {
                 grid-template-columns: 1fr;
             }
@@ -944,6 +986,135 @@
             }
         }
     </style>
+    <style>/* Shared by the injected UI and the project's own documents. */
+:root {
+    --am26-motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --am26-motion-press: 80ms;
+    --am26-motion-hover: 120ms;
+    --am26-motion-content: 140ms;
+    --am26-motion-float-in: 150ms;
+    --am26-motion-float-out: 110ms;
+    --am26-motion-panel-in: 200ms;
+    --am26-motion-panel-out: 150ms;
+    --am26-motion-opacity: 90ms;
+    --am26-motion-loading-delay: 200ms;
+    --am26-motion-mask: rgba(15, 23, 42, .35);
+}
+@media (prefers-color-scheme: dark) {
+    :root { --am26-motion-mask: rgba(0, 0, 0, .55); }
+}
+[data-am-motion-numbers] { font-variant-numeric: tabular-nums; }
+[data-am-motion-control] {
+    transition-property: background-color, border-color, color, opacity;
+    transition-duration: var(--am26-motion-hover);
+    transition-timing-function: var(--am26-motion-ease);
+}
+[data-am-motion-control]:active:not(:disabled, [aria-disabled="true"]) {
+    transition-duration: var(--am26-motion-press);
+    opacity: .85;
+}
+@keyframes am26-motion-reveal { to { opacity: 1; } }
+
+@supports (transition-behavior: allow-discrete) {
+    :is([data-am-motion-surface], #am-wxt-keyword-overlay) {
+        --am26-surface-enter: var(--am26-motion-float-in);
+        --am26-surface-leave: var(--am26-motion-float-out);
+        --am26-surface-travel: 4px;
+        opacity: 1;
+        translate: none;
+        transition-property: opacity, translate, display;
+        transition-duration: var(--am26-surface-enter);
+        transition-timing-function: var(--am26-motion-ease);
+        transition-behavior: allow-discrete;
+    }
+    :is([data-am-motion-surface="panel"], #am-wxt-keyword-overlay) {
+        --am26-surface-enter: var(--am26-motion-panel-in);
+        --am26-surface-leave: var(--am26-motion-panel-out);
+        --am26-surface-travel: 6px;
+    }
+    :is([data-am-motion-surface][hidden], #am-wxt-keyword-overlay:not(.open)) {
+        opacity: 0;
+        translate: 0 var(--am26-surface-travel);
+        pointer-events: none;
+        transition-duration: var(--am26-surface-leave);
+    }
+    @starting-style {
+        :is([data-am-motion-surface]:not([hidden]), #am-wxt-keyword-overlay.open) {
+            opacity: 0;
+            translate: 0 var(--am26-surface-travel);
+        }
+    }
+    /* For viewport-sized overlays, keep the mask flush and every child in its original containing block. */
+    :is(#am-wxt-keyword-overlay, [data-am-motion-surface="panel-mask"]) {
+        --am26-surface-travel: 0px;
+        --am26-surface-enter: var(--am26-motion-panel-in);
+        --am26-surface-leave: var(--am26-motion-panel-out);
+        transition-property: opacity, display;
+    }
+    :is(#am-wxt-keyword-overlay:not(.open), [data-am-motion-surface="panel-mask"][hidden]) {
+        translate: none;
+    }
+    @starting-style {
+        :is(#am-wxt-keyword-overlay.open, [data-am-motion-surface="panel-mask"]:not([hidden])) {
+            translate: none;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        :is([data-am-motion-surface], #am-wxt-keyword-overlay) {
+            --am26-surface-travel: 0px;
+            --am26-surface-enter: var(--am26-motion-opacity);
+            --am26-surface-leave: var(--am26-motion-opacity);
+        }
+    }
+}
+
+#am-magic-report-popup.am-magic-dragging { user-select: none; }
+#am-magic-report-popup:not(.am-magic-standalone) .am-magic-header { touch-action: pinch-zoom; }
+@supports (transition-behavior: allow-discrete) {
+    [data-am-motion-appearance="fade"] {
+        opacity: 1;
+        transition: opacity var(--am26-motion-opacity) var(--am26-motion-ease), display var(--am26-motion-opacity);
+        transition-behavior: allow-discrete;
+    }
+    [data-am-motion-appearance="fade"][hidden] { opacity: 0; pointer-events: none; }
+    @starting-style {
+        [data-am-motion-appearance="fade"]:not([hidden]) { opacity: 0; }
+    }
+}
+
+.am-realtime-toast[hidden] { display: none; }
+.am-realtime-toast-dismiss {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    border: 0;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.am-realtime-toast-dismiss:focus-visible { outline: 2px solid currentColor; }
+
+[data-am-realtime-col-resizer] { touch-action: none; }
+
+
+.am-realtime-resize-guide {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 1px;
+    background: var(--am26-primary, #4554e5);
+    z-index: 2147483501;
+    pointer-events: none;
+}
+#am-realtime-resize-tooltip {
+    top: 0;
+    left: 0;
+    font-variant-numeric: tabular-nums;
+}
+</style>
 </head>
 <body>
     <main class="page" id="am-license-admin-app">
@@ -967,7 +1138,7 @@
         </section>
 
         <section class="panel">
-            <div class="grid cols-7">
+            <div class="grid cols-8">
                 <label>
                     关键词（shopId / 子账号 / 店铺名称）
                     <input id="keywordInput" placeholder="例如：123456789 或 梁超 或 美的洗碗机旗舰店" />
@@ -980,6 +1151,14 @@
                         <option value="blocked">未授权</option>
                         <option value="revoked">已吊销</option>
                         <option value="expired">已过期</option>
+                    </select>
+                </label>
+                <label>
+                    插件
+                    <select id="pluginSelect">
+                        <option value="all">全部</option>
+                        <option value="pro">Pro</option>
+                        <option value="dmp">DMP</option>
                     </select>
                 </label>
                 <label>
@@ -1009,11 +1188,13 @@
 
         <section class="panel">
             <div class="stats" id="stats"></div>
+            <p id="am-admin-activity-warning" role="status" style="color:var(--warn);" hidden></p>
             <div class="table-wrap" style="margin-top: 10px;">
                 <table class="shop-table">
                     <thead>
                         <tr>
                             <th style="width: 136px;">shopId</th>
+                            <th style="width: 82px;">插件</th>
                             <th style="width: 88px;">子账号</th>
                             <th style="width: 160px;">店铺名称</th>
                             <th style="width: 92px;">授权状态</th>
@@ -1091,6 +1272,13 @@
                         release buildId
                         <input id="releaseBuildInput" placeholder="例如：alimama-helper-pro@7.07 或 mcp-e2e-20260331" />
                     </label>
+                    <label>
+                        插件
+                        <select id="releaseBuildPluginSelect">
+                            <option value="pro">Pro</option>
+                            <option value="dmp">DMP</option>
+                        </select>
+                    </label>
                     <button id="releaseBuildAllowBtn" class="btn-primary">授权 build</button>
                     <button id="releaseBuildDisableBtn" class="btn-danger">失效 build</button>
                 </div>
@@ -1099,6 +1287,7 @@
                     <table class="release-build-table">
                         <thead>
                             <tr>
+                                <th style="width: 82px;">插件</th>
                                 <th style="width: 260px;">buildId</th>
                                 <th style="width: 110px;">状态</th>
                                 <th style="width: 150px;">来源</th>
@@ -1143,7 +1332,7 @@
 
             const SETTINGS_KEY = '__AM_LICENSE_ADMIN_SETTINGS_V1__';
             const SESSION_TOKEN_KEY = '__AM_LICENSE_ADMIN_SESSION_TOKEN_V1__';
-            const LEGACY_DEFAULT_BASE_URL = 'https://am-licee-server-mpbzozflkj.cn-hangzhou.fcapp.run';
+            const LEGACY_DEFAULT_BASE_URL = 'https://auth.xiaodian.site';
             const STATIC_HOST_RE = /(?:^|\.)(github\.io|vercel\.app|netlify\.app)$/i;
 
             const resolveDefaultBaseUrl = () => {
@@ -1167,6 +1356,7 @@
                 state: '/v1/license/admin/state',
                 allow: '/v1/license/admin/allow',
                 revoke: '/v1/license/admin/revoke',
+                mergeShopId: '/v1/license/admin/merge-shop-id',
                 delete: '/v1/license/admin/delete',
                 releaseBuild: '/v1/license/admin/release-build'
             };
@@ -1187,6 +1377,8 @@
                 loading: false
             };
 
+            const itemKey = (pluginId = 'pro', shopId = '') => `${String(pluginId || 'pro').trim()}:${String(shopId || '').trim()}`;
+
             const dom = {
                 baseUrlInput: document.getElementById('baseUrlInput'),
                 tokenInput: document.getElementById('tokenInput'),
@@ -1201,6 +1393,7 @@
                 reloadBtn: document.getElementById('reloadBtn'),
                 keywordInput: document.getElementById('keywordInput'),
                 statusSelect: document.getElementById('statusSelect'),
+                pluginSelect: document.getElementById('pluginSelect'),
                 expirySelect: document.getElementById('expirySelect'),
                 activeWithinInput: document.getElementById('activeWithinInput'),
                 pageSizeSelect: document.getElementById('pageSizeSelect'),
@@ -1212,6 +1405,7 @@
                 nextPageBtn: document.getElementById('nextPageBtn'),
                 pageInfo: document.getElementById('pageInfo'),
                 releaseBuildInput: document.getElementById('releaseBuildInput'),
+                releaseBuildPluginSelect: document.getElementById('releaseBuildPluginSelect'),
                 releaseBuildAllowBtn: document.getElementById('releaseBuildAllowBtn'),
                 releaseBuildDisableBtn: document.getElementById('releaseBuildDisableBtn'),
                 releaseBuildStats: document.getElementById('releaseBuildStats'),
@@ -1292,13 +1486,14 @@
                 return next;
             };
 
-            const getSettings = () => {
+            let activeConnection;
+            const getSettings = () => activeConnection;
+            const captureConnection = () => {
                 const baseUrl = String(dom.baseUrlInput.value || '').trim() || DEFAULT_BASE_URL;
-                return {
+                return Object.freeze({
                     baseUrl: baseUrl.replace(/\/+$/, ''),
-                    token: String(dom.tokenInput.value || '').trim(),
-                    operator: String(dom.operatorInput.value || '').trim()
-                };
+                    token: String(dom.tokenInput.value || '').trim()
+                });
             };
 
             const buildUrl = (path, query = null) => {
@@ -1347,7 +1542,8 @@
                         method,
                         headers,
                         body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
-                        credentials: 'omit'
+                        credentials: 'omit',
+                        signal: AbortSignal.timeout(20000)
                     });
                 } catch (error) {
                     throw new Error(buildNetworkErrorMessage(error, method, requestUrl));
@@ -1674,6 +1870,28 @@
 
             const normalizeAdminState = (payload = {}) => {
                 const data = payload?.data && typeof payload.data === 'object' ? payload.data : payload;
+                if (data?.plugins && typeof data.plugins === 'object') {
+                    const scopedItems = Object.entries(data.plugins).flatMap(([pluginId, pluginState]) => {
+                        if (!pluginState || typeof pluginState !== 'object') return [];
+                        const normalized = normalizeAdminState({ ...pluginState, plugins: undefined });
+                        return normalized.items.map(item => ({ ...item, pluginId, pluginShortName: pluginState.pluginShortName || (pluginId === 'dmp' ? 'DMP' : 'Pro') }));
+                    });
+                    const releaseState = normalizeReleaseBuildState(data);
+                    const releaseItems = Array.isArray(data.releaseBuilds?.items)
+                        ? data.releaseBuilds.items.flatMap(entry => {
+                            const pluginId = entry?.pluginId;
+                            if (pluginId !== 'pro' && pluginId !== 'dmp') return [];
+                            const enabled = entry.enabled ?? (entry.status === 'allowed');
+                            const env = entry.source === 'AM_LICENSE_RELEASE_BUILD_IDS';
+                            return normalizeReleaseBuildState({ releaseBuilds: {
+                                entries: [{ ...entry, enabled, env, dynamic: !env }]
+                            } }).items.map(item => ({ ...item, pluginId }));
+                        })
+                        : Object.entries(data.plugins).flatMap(([pluginId, pluginState]) =>
+                            normalizeReleaseBuildState(pluginState || {}).items.map(item => ({ ...item, pluginId }))
+                        );
+                    return { items: scopedItems, generatedAt: pickText(data?.generatedAt), leaseTtlMs: Number(data?.leaseTtlMs || 0), defaultAuthValidDays: Math.max(1, Number(data?.defaultAuthValidDays || 3)), adminTokenConfigured: typeof data?.adminTokenConfigured === 'boolean' ? data.adminTokenConfigured : null, releaseBuilds: { ...releaseState, restricted: releaseState.restricted || releaseItems.length > 0, items: releaseItems } };
+                }
                 const allowedEffective = Array.isArray(data?.allowed?.effective) ? data.allowed.effective : [];
                 const revokedEffective = Array.isArray(data?.revoked?.effective) ? data.revoked.effective : [];
                 const shops = Array.isArray(data?.shops) ? data.shops : [];
@@ -1688,10 +1906,13 @@
                     if (!map.has(shopId)) {
                         map.set(shopId, {
                             shopId,
+                            pluginId: 'pro',
+                            pluginShortName: 'Pro',
                             shopName: '-',
                             storeName: '-',
                             subAccount: '-',
                             subAccounts: [],
+                            shopIdAliases: [],
                             subAccountActivities: [],
                             source: '',
                             updatedAt: '',
@@ -1731,6 +1952,13 @@
                             );
                             return;
                         }
+                        if (key === 'shopIdAliases') {
+                            item.shopIdAliases = Array.from(new Set([
+                                ...(Array.isArray(item.shopIdAliases) ? item.shopIdAliases : []),
+                                ...(Array.isArray(value) ? value : [value])
+                            ].map(normalizeShopId).filter(Boolean))).sort();
+                            return;
+                        }
                         if (key === 'subAccountActivities') {
                             item.subAccountActivities = normalizeSubAccountActivities([
                                 ...(Array.isArray(item.subAccountActivities) ? item.subAccountActivities : []),
@@ -1754,6 +1982,7 @@
                     mergeItem(shopId, {
                         shopName: pickText(entry?.shopName, entry?.shop_name),
                         subAccounts: entry?.subAccounts,
+                        shopIdAliases: entry?.shopIdAliases,
                         source: pickText(entry?.source, 'state.shops'),
                         updatedAt: pickIsoTime(entry?.updatedAt, entry?.updated_at),
                         authExpiresAt: pickIsoTime(entry?.authExpiresAt, entry?.expiresAt),
@@ -1878,6 +2107,7 @@
             const collectFilters = () => {
                 const keyword = String(dom.keywordInput.value || '').trim().toLowerCase();
                 const status = String(dom.statusSelect.value || 'all').trim();
+                const plugin = String(dom.pluginSelect.value || 'all').trim();
                 const expiry = String(dom.expirySelect.value || 'all').trim();
                 const activeWithinHours = Number(dom.activeWithinInput.value || 0);
                 const pageSize = Math.max(1, Number(dom.pageSizeSelect.value || 50));
@@ -1885,20 +2115,23 @@
                 return {
                     keyword,
                     status,
+                    plugin,
                     expiry,
                     activeWithinHours: Number.isFinite(activeWithinHours) && activeWithinHours > 0 ? activeWithinHours : 0
                 };
             };
 
             const applyFilters = () => {
-                const { keyword, status, expiry, activeWithinHours } = collectFilters();
+                const { keyword, status, plugin, expiry, activeWithinHours } = collectFilters();
                 const now = Date.now();
 
-                let filtered = state.allItems.filter((item) => !state.hiddenShopIds.has(String(item.shopId || '').trim()));
+                let filtered = state.allItems.filter((item) => !state.hiddenShopIds.has(itemKey(item.pluginId, item.shopId)));
+                if (plugin !== 'all') filtered = filtered.filter(item => item.pluginId === plugin);
                 if (keyword) {
                     filtered = filtered.filter((item) => {
                         const searchableFields = [
                             item.shopId,
+                            ...(Array.isArray(item.shopIdAliases) ? item.shopIdAliases : []),
                             item.shopName,
                             item.subAccount,
                             item.storeName,
@@ -2010,7 +2243,7 @@
                 ].join('');
 
                 if (!items.length) {
-                    dom.releaseBuildBody.innerHTML = '<tr><td colspan="5" class="meta">暂无版本白名单。未配置环境变量且未动态授权时，release build 不按 buildId 收口。</td></tr>';
+                    dom.releaseBuildBody.innerHTML = '<tr><td colspan="6" class="meta">暂无版本白名单。未配置环境变量且未动态授权时，release build 不按 buildId 收口。</td></tr>';
                     return;
                 }
 
@@ -2022,15 +2255,16 @@
                         item.dynamic ? '管理页动态' : ''
                     ].filter(Boolean).join(' + ') || '-';
                     return `
-                        <tr data-build-id="${escapeHtml(item.buildId)}">
+                        <tr data-build-id="${escapeHtml(item.buildId)}" data-plugin-id="${escapeHtml(item.pluginId || 'pro')}">
+                            <td><strong>${escapeHtml(item.pluginId === 'dmp' ? 'DMP' : 'Pro')}</strong></td>
                             <td><strong>${escapeHtml(item.buildId)}</strong></td>
                             <td><span class="state-toggle ${statusClass}">${escapeHtml(statusText)}</span></td>
                             <td><div class="meta">${escapeHtml(source)}</div></td>
                             <td><div class="meta">${escapeHtml(item.updatedAt ? toLocalText(item.updatedAt) : '-')}</div></td>
                             <td>
                                 <div class="row-actions">
-                                    <button type="button" class="btn-soft" data-role="release-build-action" data-action="allow" data-build-id="${escapeHtml(item.buildId)}">授权</button>
-                                    <button type="button" class="btn-soft" data-role="release-build-action" data-action="disable" data-build-id="${escapeHtml(item.buildId)}">失效</button>
+                                    <button type="button" class="btn-soft" data-role="release-build-action" data-action="allow" data-build-id="${escapeHtml(item.buildId)}" data-plugin-id="${escapeHtml(item.pluginId || 'pro')}">授权</button>
+                                    <button type="button" class="btn-soft" data-role="release-build-action" data-action="disable" data-build-id="${escapeHtml(item.buildId)}" data-plugin-id="${escapeHtml(item.pluginId || 'pro')}">失效</button>
                                 </div>
                             </td>
                         </tr>
@@ -2051,11 +2285,12 @@
                     const status = String(dom.statusSelect.value || 'all').trim();
                     const expiry = String(dom.expirySelect.value || 'all').trim();
                     const activeWithin = Number(dom.activeWithinInput.value || 0);
-                    const hasFilter = !!keyword || status !== 'all' || expiry !== 'all' || (Number.isFinite(activeWithin) && activeWithin > 0);
+                    const plugin = String(dom.pluginSelect.value || 'all').trim();
+                    const hasFilter = !!keyword || status !== 'all' || plugin !== 'all' || expiry !== 'all' || (Number.isFinite(activeWithin) && activeWithin > 0);
                     const tipText = state.allItems.length > 0 && hasFilter
                         ? `当前筛选条件未命中（keyword=${keyword || '-'}，status=${status}，expiry=${expiry}，activeWithinHours=${Number.isFinite(activeWithin) ? activeWithin : 0}）。请点击“重置筛选”或将“最近活跃”设为 0。`
                         : '暂无数据。请先检查服务地址/Token，然后点击“刷新店铺”。';
-                    dom.tableBody.innerHTML = `<tr><td colspan="11" class="meta">${escapeHtml(tipText)}</td></tr>`;
+                    dom.tableBody.innerHTML = `<tr><td colspan="12" class="meta">${escapeHtml(tipText)}</td></tr>`;
                     return;
                 }
 
@@ -2074,15 +2309,23 @@
                         `reason: ${item.reason || '-'}`,
                         `code: ${item.code || '-'}`
                     ];
+                    const aliasText = Array.isArray(item.shopIdAliases) && item.shopIdAliases.length
+                        ? `兼容 ID：${item.shopIdAliases.join('、')}`
+                        : '';
 
                     return `
-                        <tr data-shop-id="${escapeHtml(item.shopId)}" data-sub-account="${escapeHtml(item.subAccount || '-')}">
+                        <tr data-shop-id="${escapeHtml(item.shopId)}" data-plugin-id="${escapeHtml(item.pluginId || 'pro')}" data-sub-account="${escapeHtml(item.subAccount || '-')}">
                             <td>
-                                <div class="shop-id-cell">
-                                    <strong>${escapeHtml(item.shopId)}</strong>
-                                    <button type="button" class="shop-id-delete" data-role="delete-row-btn" title="删除当前行" aria-label="删除当前行">×</button>
+                                <div class="shop-id-block">
+                                    <div class="shop-id-cell">
+                                        <strong>${escapeHtml(item.shopId)}</strong>
+                                        <button type="button" class="shop-id-merge" data-role="merge-shop-id-btn">合并</button>
+                                        <button type="button" class="shop-id-delete" data-role="delete-row-btn" title="删除当前行" aria-label="删除当前行">×</button>
+                                    </div>
+                                    ${aliasText ? `<div class="shop-id-aliases">${escapeHtml(aliasText)}</div>` : ''}
                                 </div>
                             </td>
+                            <td><strong>${escapeHtml(item.pluginShortName || (item.pluginId === 'dmp' ? 'DMP' : 'Pro'))}</strong><div class="meta">${escapeHtml(item.pluginId || 'pro')}</div></td>
                             <td>
                                 <div class="cell-lines-1">${escapeHtml(item.subAccount || '-')}</div>
                             </td>
@@ -2136,6 +2379,7 @@
                             <td>
                                 <div class="meta cell-lines-2" title="${escapeHtml(`ver: ${item.version || '-'}\nchannel: ${item.channel || '-'}`)}">
                                     <span class="meta-line">ver: ${escapeHtml(item.version || '-')}</span>
+                                    <span class="meta-line">build: ${escapeHtml(item.buildId || '-')}</span>
                                     <span class="meta-line">channel: ${escapeHtml(item.channel || '-')}</span>
                                 </div>
                             </td>
@@ -2184,6 +2428,8 @@
                     dom.prevPageBtn,
                     dom.nextPageBtn,
                     dom.pingBtn,
+                    dom.settingsBtn,
+                    dom.saveSettingsBtn,
                     dom.releaseBuildAllowBtn,
                     dom.releaseBuildDisableBtn
                 ].forEach((btn) => {
@@ -2191,7 +2437,7 @@
                     btn.disabled = state.loading;
                 });
                 dom.releaseBuildInput.disabled = state.loading;
-                dom.tableBody.querySelectorAll('button[data-role="inline-menu-toggle"], button[data-role="inline-menu-action"], button[data-role="delete-row-btn"], button[data-role="subaccount-detail-btn"]').forEach((button) => {
+                dom.tableBody.querySelectorAll('button[data-role="inline-menu-toggle"], button[data-role="inline-menu-action"], button[data-role="merge-shop-id-btn"], button[data-role="delete-row-btn"], button[data-role="subaccount-detail-btn"]').forEach((button) => {
                     if (button instanceof HTMLButtonElement) {
                         button.disabled = state.loading;
                     }
@@ -2217,10 +2463,12 @@
             const resolveRowItem = (row) => {
                 if (!(row instanceof HTMLElement)) return null;
                 const shopId = String(row.dataset.shopId || '').trim();
+                const pluginId = String(row.dataset.pluginId || 'pro').trim();
                 const subAccountKey = (normalizeSubAccount(row.dataset.subAccount || '') || '-').toLowerCase();
                 if (!shopId) return null;
                 return state.allItems.find((item) => (
-                    String(item.shopId || '').trim() === shopId
+                    item.pluginId === pluginId
+                    && String(item.shopId || '').trim() === shopId
                     && (normalizeSubAccount(item.subAccount || '') || '-').toLowerCase() === subAccountKey
                 )) || null;
             };
@@ -2342,6 +2590,13 @@
                 }
             };
 
+            const setActivityReadStatus = status => {
+                const notice = document.getElementById('am-admin-activity-warning');
+                notice.textContent = status === 'unavailable' ? '活动记录暂不可用，请刷新后核对。'
+                    : status === 'partial' ? '活动记录不完整，请刷新后核对。' : '';
+                notice.hidden = !notice.textContent;
+            };
+
             const syncStateAndRender = async () => {
                 const payload = await request(PATHS.state, { method: 'GET' });
                 const normalized = normalizeAdminState(payload);
@@ -2352,6 +2607,7 @@
                 state.adminTokenConfigured = normalized.adminTokenConfigured;
                 state.releaseBuildState = normalized.releaseBuilds;
                 state.releaseBuilds = normalized.releaseBuilds.items;
+                setActivityReadStatus(payload.activityRead?.status);
                 applyFilters();
                 renderStats();
                 renderReleaseBuilds();
@@ -2360,7 +2616,25 @@
                 return normalized;
             };
 
+            const clearAdminSnapshot = () => {
+                setActivityReadStatus();
+                state.allItems = [];
+                state.items = [];
+                state.total = 0;
+                state.generatedAt = '';
+                state.leaseTtlMs = 0;
+                state.defaultAuthValidDays = 3;
+                state.adminTokenConfigured = null;
+                state.releaseBuildState = null;
+                state.releaseBuilds = [];
+                renderStats();
+                renderReleaseBuilds();
+                renderTable();
+                renderPagination();
+            };
+
             const loadShops = async () => {
+                if (state.loading) return;
                 setLoading(true);
                 try {
                     const normalized = await syncStateAndRender();
@@ -2369,19 +2643,7 @@
                         log(`服务端状态时间：${toLocalText(normalized.generatedAt)}`);
                     }
                 } catch (error) {
-                    state.allItems = [];
-                    state.items = [];
-                    state.total = 0;
-                    state.generatedAt = '';
-                    state.leaseTtlMs = 0;
-                    state.defaultAuthValidDays = 3;
-                    state.adminTokenConfigured = null;
-                    state.releaseBuildState = null;
-                    state.releaseBuilds = [];
-                    renderStats();
-                    renderReleaseBuilds();
-                    renderTable();
-                    renderPagination();
+                    clearAdminSnapshot();
                     log(error.message || '列表刷新失败', 'error');
                 } finally {
                     setLoading(false);
@@ -2392,6 +2654,7 @@
                 const shopName = String(options.shopName || '').trim();
                 const body = {
                     shopId,
+                    pluginId: options.pluginId || 'pro',
                     enabled: !!enabled
                 };
                 if (shopName) {
@@ -2418,35 +2681,44 @@
                 });
             };
 
-            const callRevoke = async (shopId, revoked) => {
+            const callRevoke = async (shopId, revoked, pluginId = 'pro') => {
                 return request(PATHS.revoke, {
                     method: 'POST',
                     body: {
                         shopId,
+                        pluginId,
                         revoked: !!revoked
                     }
                 });
             };
 
-            const callDelete = async (shopId) => {
+            const callDelete = async (shopId, pluginId = 'pro') => {
                 return request(PATHS.delete, {
                     method: 'POST',
-                    body: { shopId }
+                    body: { shopId, pluginId }
                 });
             };
 
-            const callReleaseBuild = async (buildId, enabled) => {
+            const callMergeShopId = async (canonicalShopId, aliasShopId) => {
+                return request(PATHS.mergeShopId, {
+                    method: 'POST',
+                    body: { canonicalShopId, aliasShopId }
+                });
+            };
+
+            const callReleaseBuild = async (buildId, enabled, pluginId = 'pro') => {
                 return request(PATHS.releaseBuild, {
                     method: 'POST',
                     body: {
                         buildId,
+                        pluginId,
                         enabled: !!enabled
                     }
                 });
             };
 
             const runShopAction = async (shopId, actionLabel, run) => {
-                if (!shopId) return false;
+                if (state.loading || !shopId) return false;
                 let success = false;
                 setLoading(true);
                 try {
@@ -2462,7 +2734,8 @@
                 return success;
             };
 
-            const runReleaseBuildAction = async (buildId, enabled) => {
+            const runReleaseBuildAction = async (buildId, enabled, pluginId = 'pro') => {
+                if (state.loading) return false;
                 const normalizedBuildId = normalizeReleaseBuildId(buildId);
                 if (!isValidReleaseBuildId(normalizedBuildId)) {
                     log('版本 buildId 非法：仅允许字母、数字、点、下划线、@、冒号和短横线，最长 128 位', 'warn');
@@ -2472,7 +2745,7 @@
                 let success = false;
                 setLoading(true);
                 try {
-                    await callReleaseBuild(normalizedBuildId, enabled);
+                    await callReleaseBuild(normalizedBuildId, enabled, pluginId);
                     success = true;
                     log(`${actionLabel}成功：buildId=${normalizedBuildId}`);
                     await syncStateAndRender();
@@ -2484,21 +2757,21 @@
                 return success;
             };
 
-            const resolveStoreScopedShopIds = (shopId = '') => {
+            const resolveStoreScopedShopIds = (shopId = '', pluginId = 'pro') => {
                 const normalizedShopId = String(shopId || '').trim();
                 if (!normalizedShopId) return [];
-                const current = state.allItems.find((item) => String(item.shopId || '').trim() === normalizedShopId) || null;
+                const current = state.allItems.find((item) => item.pluginId === pluginId && String(item.shopId || '').trim() === normalizedShopId) || null;
                 const storeNameKey = normalizeStoreNameKey(current?.storeName || '');
                 if (!storeNameKey) return [normalizedShopId];
                 const scopedShopIds = state.allItems
-                    .filter((item) => normalizeStoreNameKey(item.storeName || '') === storeNameKey)
+                    .filter((item) => item.pluginId === pluginId && normalizeStoreNameKey(item.storeName || '') === storeNameKey)
                     .map((item) => String(item.shopId || '').trim())
                     .filter(Boolean);
                 return Array.from(new Set(scopedShopIds.length ? scopedShopIds : [normalizedShopId]));
             };
 
-            const runStoreScopedAllowAction = async (shopId, actionLabel, runner) => {
-                const scopedShopIds = resolveStoreScopedShopIds(shopId);
+            const runStoreScopedAllowAction = async (shopId, actionLabel, runner, pluginId = 'pro') => {
+                const scopedShopIds = resolveStoreScopedShopIds(shopId, pluginId);
                 const targetShopIds = scopedShopIds.length ? scopedShopIds : [String(shopId || '').trim()].filter(Boolean);
                 if (!targetShopIds.length) return false;
                 for (let index = 0; index < targetShopIds.length; index++) {
@@ -2507,7 +2780,7 @@
                     if (!ok) return false;
                 }
                 if (targetShopIds.length > 1) {
-                    const current = state.allItems.find((item) => String(item.shopId || '').trim() === String(shopId || '').trim()) || null;
+                    const current = state.allItems.find((item) => item.pluginId === pluginId && String(item.shopId || '').trim() === String(shopId || '').trim()) || null;
                     const storeName = String(current?.storeName || '-').trim() || '-';
                     log(`${actionLabel}已按店铺名称维度同步：店铺=${storeName}，覆盖 ${targetShopIds.length} 个子账号`);
                 }
@@ -2538,15 +2811,20 @@
 
             const resolveActionTargetInfo = (shopId = '', action = '', context = {}) => {
                 const normalizedShopId = String(shopId || '').trim();
-                const item = state.allItems.find((entry) => String(entry.shopId || '').trim() === normalizedShopId) || null;
+                const pluginId = context.pluginId || 'pro';
+                const item = state.allItems.find((entry) => entry.pluginId === pluginId && String(entry.shopId || '').trim() === normalizedShopId) || null;
                 const scopedShopIds = action.startsWith('allow') || action.startsWith('set-expire')
-                    ? resolveStoreScopedShopIds(normalizedShopId)
+                    ? resolveStoreScopedShopIds(normalizedShopId, pluginId)
                     : [normalizedShopId].filter(Boolean);
                 const meta = [
-                    ['shopId', normalizedShopId || '-'],
+                    ['插件', item?.pluginShortName || pluginId],
+                    ['canonicalShopId', normalizedShopId || '-'],
                     ['店铺', String(item?.storeName || '-').trim() || '-'],
                     ['子账号', String(item?.subAccount || '-').trim() || '-'],
-                    ['影响范围', scopedShopIds.length > 1 ? `同店铺 ${scopedShopIds.length} 个子账号` : '当前行']
+                    ['当前授权', item?.authorized ? '已授权' : (item?.authExpired ? '已过期' : '未授权')],
+                    ['到期时间', item?.authExpiresAt ? toLocalText(item.authExpiresAt) : '永久'],
+                    ['影响范围', scopedShopIds.length > 1 ? `同插件同店铺 ${scopedShopIds.length} 个子账号` : '当前行'],
+                    ['操作', actionLabelMap[action] || action || '-']
                 ];
                 if (context.expireDate) {
                     meta.push(['目标到期日', String(context.expireDate || '-')]);
@@ -2560,6 +2838,7 @@
 
             const closeActionConfirm = () => {
                 dom.confirmMask.hidden = true;
+                dom.confirmSubmitBtn.disabled = false;
                 dom.confirmSubmitBtn.onclick = null;
                 dom.confirmCancelBtn.onclick = null;
                 document.removeEventListener('keydown', onConfirmKeydown, true);
@@ -2603,7 +2882,88 @@
                 }
             });
 
-            const requestReleaseBuildConfirm = (buildId = '', enabled = true) => new Promise((resolve) => {
+            const requestMergeShopIdConfirm = (canonicalShopId = '') => new Promise((resolve) => {
+                const normalizedCanonicalShopId = normalizeShopId(canonicalShopId);
+                const canonicalRows = state.allItems.filter(item => item.shopId === normalizedCanonicalShopId);
+                const canonicalItem = canonicalRows[0] || null;
+                const canonicalAccounts = normalizeSubAccountList(
+                    canonicalRows.flatMap(item => item.subAccounts || item.subAccount),
+                    canonicalItem?.shopName || ''
+                );
+                dom.confirmTitle.textContent = '合并 shopId';
+                dom.confirmDesc.textContent = '填写要继续兼容的另一个 shopId。共享身份合并后将分别处理 Pro/DMP 状态，canonical 状态优先。';
+                dom.confirmMeta.replaceChildren();
+
+                const addMeta = (name, value = '-') => {
+                    const row = document.createElement('div');
+                    row.textContent = `${name}: ${value || '-'}`;
+                    dom.confirmMeta.appendChild(row);
+                    return row;
+                };
+                addMeta('主 ID', normalizedCanonicalShopId || '-');
+                const aliasLabel = document.createElement('label');
+                aliasLabel.textContent = '兼容 ID';
+                const aliasInput = document.createElement('input');
+                aliasInput.type = 'text';
+                aliasInput.inputMode = 'numeric';
+                aliasInput.placeholder = '填写另一个 shopId';
+                aliasInput.autocomplete = 'off';
+                aliasLabel.appendChild(aliasInput);
+                dom.confirmMeta.appendChild(aliasLabel);
+                const shopNameRow = addMeta('店铺名称', canonicalItem?.storeName || '-');
+                const commonAccountRow = addMeta('共同子账号', '-');
+                addMeta('主 ID 当前授权', canonicalItem?.authorized ? '已授权' : (canonicalItem?.authExpired ? '已过期' : '未授权'));
+                addMeta('主 ID 到期', canonicalItem?.authExpiresAt ? toLocalText(canonicalItem.authExpiresAt) : '永久');
+                addMeta('主 ID 吊销', canonicalItem?.revoked ? '已吊销' : '未吊销');
+                addMeta('合并规则', '共享身份合并，分别处理 Pro/DMP 状态；canonical 状态优先');
+
+                const readAlias = () => normalizeShopId(aliasInput.value);
+                const refresh = () => {
+                    const aliasShopId = readAlias();
+                    const aliasRows = state.allItems.filter(item => item.shopId === aliasShopId);
+                    const aliasItem = aliasRows[0] || null;
+                    const aliasAccounts = new Set(normalizeSubAccountList(
+                        aliasRows.flatMap(item => item.subAccounts || item.subAccount),
+                        aliasItem?.shopName || ''
+                    ).map(item => item.normalize('NFKC').toLowerCase()));
+                    const commonAccounts = canonicalAccounts.filter(item => aliasAccounts.has(item.normalize('NFKC').toLowerCase()));
+                    shopNameRow.textContent = `店铺名称: ${canonicalItem?.storeName || '-'} / ${aliasItem?.storeName || '-'}`;
+                    commonAccountRow.textContent = `共同子账号: ${commonAccounts.join('、') || '-'}`;
+                    dom.confirmSubmitBtn.disabled = !aliasShopId
+                        || aliasShopId === normalizedCanonicalShopId
+                        || !aliasItem
+                        || commonAccounts.length === 0;
+                };
+                aliasInput.addEventListener('input', refresh);
+                refresh();
+                dom.confirmSubmitBtn.textContent = '确认合并';
+                dom.confirmSubmitBtn.classList.remove('is-danger');
+                dom.confirmMask.hidden = false;
+
+                const finish = (aliasShopId = '') => {
+                    closeActionConfirm();
+                    resolve(aliasShopId);
+                };
+                dom.confirmCancelBtn.onclick = () => finish('');
+                dom.confirmSubmitBtn.onclick = () => finish(readAlias());
+                document.addEventListener('keydown', onConfirmKeydown, true);
+                if (typeof aliasInput.focus === 'function') aliasInput.focus({ preventScroll: true });
+            });
+
+            const executeMergeShopId = async (canonicalShopId = '') => {
+                const connection = getSettings();
+                const aliasShopId = await requestMergeShopIdConfirm(canonicalShopId);
+                if (connection !== getSettings()) return false;
+                if (!aliasShopId) {
+                    log(`已取消 shopId 合并：主 ID=${canonicalShopId}`, 'warn');
+                    return false;
+                }
+                return runShopAction(canonicalShopId, `合并 shopId（兼容 ID=${aliasShopId}）`, () => (
+                    callMergeShopId(canonicalShopId, aliasShopId)
+                ));
+            };
+
+            const requestReleaseBuildConfirm = (buildId = '', enabled = true, pluginId = 'pro') => new Promise((resolve) => {
                 const normalizedBuildId = normalizeReleaseBuildId(buildId);
                 const danger = !enabled;
                 dom.confirmTitle.textContent = `${danger ? '确认版本失效' : '确认版本授权'}：${normalizedBuildId || '-'}`;
@@ -2612,6 +2972,7 @@
                     : '确认后该 release build 将加入线上授权服务白名单。';
                 dom.confirmMeta.replaceChildren();
                 [
+                    ['插件', pluginId === 'dmp' ? 'DMP' : 'Pro'],
                     ['buildId', normalizedBuildId || '-'],
                     ['操作', enabled ? '授权版本' : '失效版本']
                 ].forEach(([name, value]) => {
@@ -2636,22 +2997,26 @@
                 }
             });
 
-            const executeReleaseBuildActionWithConfirm = async (buildId, enabled) => {
+            const executeReleaseBuildActionWithConfirm = async (buildId, enabled, pluginId = 'pro') => {
+                const connection = getSettings();
                 const normalizedBuildId = normalizeReleaseBuildId(buildId);
                 if (!isValidReleaseBuildId(normalizedBuildId)) {
                     log('版本 buildId 非法：仅允许字母、数字、点、下划线、@、冒号和短横线，最长 128 位', 'warn');
                     return false;
                 }
-                const confirmed = await requestReleaseBuildConfirm(normalizedBuildId, enabled);
+                const confirmed = await requestReleaseBuildConfirm(normalizedBuildId, enabled, pluginId);
+                if (connection !== getSettings()) return false;
                 if (!confirmed) {
                     log(`已取消版本操作：buildId=${normalizedBuildId}`, 'warn');
                     return false;
                 }
-                return runReleaseBuildAction(normalizedBuildId, enabled);
+                return runReleaseBuildAction(normalizedBuildId, enabled, pluginId);
             };
 
             const executeShopActionWithConfirm = async (shopId, action, context = {}) => {
+                const connection = getSettings();
                 const confirmed = await requestActionConfirm(shopId, action, context);
+                if (connection !== getSettings()) return false;
                 if (!confirmed) {
                     log(`已取消操作：shopId=${shopId}，action=${action || '-'}`, 'warn');
                     return false;
@@ -2661,24 +3026,25 @@
             };
 
             const executeShopAction = async (shopId, action, context = {}) => {
+                const pluginId = context.pluginId || 'pro';
                 if (action === 'allow-on') {
-                    await runStoreScopedAllowAction(shopId, '授权放行（默认3天）', (currentShopId) => callAllow(currentShopId, true));
+                    await runStoreScopedAllowAction(shopId, '授权放行（默认3天）', (currentShopId) => callAllow(currentShopId, true, { pluginId, durationKey: '3d' }), pluginId);
                     return;
                 }
                 if (action === 'allow-1m') {
-                    await runStoreScopedAllowAction(shopId, '授权放行（1个月）', (currentShopId) => callAllow(currentShopId, true, { durationKey: '1m' }));
+                    await runStoreScopedAllowAction(shopId, '授权放行（1个月）', (currentShopId) => callAllow(currentShopId, true, { durationKey: '1m', pluginId }), pluginId);
                     return;
                 }
                 if (action === 'allow-3m') {
-                    await runStoreScopedAllowAction(shopId, '授权放行（3个月）', (currentShopId) => callAllow(currentShopId, true, { durationKey: '3m' }));
+                    await runStoreScopedAllowAction(shopId, '授权放行（3个月）', (currentShopId) => callAllow(currentShopId, true, { durationKey: '3m', pluginId }), pluginId);
                     return;
                 }
                 if (action === 'allow-1y') {
-                    await runStoreScopedAllowAction(shopId, '授权放行（1年）', (currentShopId) => callAllow(currentShopId, true, { durationKey: '1y' }));
+                    await runStoreScopedAllowAction(shopId, '授权放行（1年）', (currentShopId) => callAllow(currentShopId, true, { durationKey: '1y', pluginId }), pluginId);
                     return;
                 }
                 if (action === 'allow-permanent') {
-                    await runStoreScopedAllowAction(shopId, '授权放行（永久）', (currentShopId) => callAllow(currentShopId, true, { durationKey: 'permanent' }));
+                    await runStoreScopedAllowAction(shopId, '授权放行（永久）', (currentShopId) => callAllow(currentShopId, true, { durationKey: 'permanent', pluginId }), pluginId);
                     return;
                 }
                 if (action === 'set-expire-date') {
@@ -2689,39 +3055,40 @@
                         return;
                     }
                     await runStoreScopedAllowAction(shopId, `设置到期日期（${dateText}）`, (currentShopId) => callAllow(currentShopId, true, {
+                        pluginId,
                         authExpiresAt,
                         applyDefaultExpiry: false
-                    }));
+                    }), pluginId);
                     return;
                 }
                 if (action === 'set-expire-permanent') {
-                    await runStoreScopedAllowAction(shopId, '设置到期日期为永久', (currentShopId) => callAllow(currentShopId, true, {
+                    await runStoreScopedAllowAction(shopId, '设置到期日期为永久', (currentShopId) => callAllow(currentShopId, true, { pluginId,
                         durationKey: 'permanent',
                         applyDefaultExpiry: false
-                    }));
+                    }), pluginId);
                     return;
                 }
                 if (action === 'allow-off') {
-                    await runStoreScopedAllowAction(shopId, '取消授权', (currentShopId) => callAllow(currentShopId, false));
+                    await runStoreScopedAllowAction(shopId, '取消授权', (currentShopId) => callAllow(currentShopId, false, { pluginId }), pluginId);
                     return;
                 }
                 if (action === 'revoke-on') {
-                    await runShopAction(shopId, '吊销授权', () => callRevoke(shopId, true));
+                    await runShopAction(shopId, '吊销授权', () => callRevoke(shopId, true, pluginId));
                     return;
                 }
                 if (action === 'revoke-off') {
-                    await runShopAction(shopId, '取消吊销', () => callRevoke(shopId, false));
+                    await runShopAction(shopId, '取消吊销', () => callRevoke(shopId, false, pluginId));
                     return;
                 }
                 if (action === 'delete-row') {
-                    state.hiddenShopIds.add(shopId);
+                    state.hiddenShopIds.add(itemKey(pluginId, shopId));
                     applyFilters();
                     renderStats();
                     renderTable();
                     renderPagination();
-                    const deleted = await runShopAction(shopId, '删除当前行', () => callDelete(shopId));
+                    const deleted = await runShopAction(shopId, '删除当前行', () => callDelete(shopId, pluginId));
                     if (!deleted) {
-                        state.hiddenShopIds.delete(shopId);
+                        state.hiddenShopIds.delete(itemKey(pluginId, shopId));
                         applyFilters();
                         renderStats();
                         renderTable();
@@ -2753,7 +3120,19 @@
                     const shopId = String(row?.dataset.shopId || '').trim();
                     if (!row || !shopId) return;
                     closeInlineMenus();
-                    await executeShopActionWithConfirm(shopId, 'delete-row');
+                    await executeShopActionWithConfirm(shopId, 'delete-row', { pluginId: String(row.dataset.pluginId || 'pro') });
+                    return;
+                }
+                const mergeButton = target.closest('button[data-role="merge-shop-id-btn"]');
+                if (mergeButton instanceof HTMLButtonElement) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    if (state.loading) return;
+                    const row = mergeButton.closest('tr[data-shop-id]');
+                    const shopId = String(row?.dataset.shopId || '').trim();
+                    if (!row || !shopId) return;
+                    closeInlineMenus();
+                    await executeMergeShopId(shopId);
                     return;
                 }
                 const menuToggle = target.closest('button[data-role="inline-menu-toggle"]');
@@ -2779,7 +3158,7 @@
                     const shopId = String(row?.dataset.shopId || '').trim();
                     if (!row || !shopId) return;
                     closeInlineMenus();
-                    await executeShopActionWithConfirm(shopId, action);
+                    await executeShopActionWithConfirm(shopId, action, { pluginId: String(row.dataset.pluginId || 'pro') });
                     return;
                 }
             };
@@ -2791,9 +3170,10 @@
                 if (dateInput) {
                     const row = dateInput.closest('tr[data-shop-id]');
                     const shopId = String(row?.dataset.shopId || '').trim();
+                    const pluginId = String(row?.dataset.pluginId || 'pro');
                     const expireDate = String(dateInput.value || '').trim();
                     if (!row || !shopId || !expireDate) return;
-                    const executed = await executeShopActionWithConfirm(shopId, 'set-expire-date', { expireDate });
+                    const executed = await executeShopActionWithConfirm(shopId, 'set-expire-date', { expireDate, pluginId });
                     if (!executed) {
                         renderTable();
                     }
@@ -2809,10 +3189,11 @@
                 if (state.loading) return;
                 const buildId = String(button.dataset.buildId || '').trim();
                 const action = String(button.dataset.action || '').trim();
-                await executeReleaseBuildActionWithConfirm(buildId, action !== 'disable');
+                await executeReleaseBuildActionWithConfirm(buildId, action !== 'disable', String(button.dataset.pluginId || 'pro'));
             };
 
             const pingServer = async () => {
+                if (state.loading) return;
                 setLoading(true);
                 try {
                     const payload = await request(PATHS.state, { method: 'GET' });
@@ -2869,9 +3250,7 @@
                     if (event.key === 'Escape' && dom.subAccountDetailMask.hidden === false) closeSubAccountDetail();
                 });
 
-                dom.saveSettingsBtn.addEventListener('click', () => {
-                    saveSettings();
-                });
+                dom.saveSettingsBtn.addEventListener('click', saveConnection);
 
                 dom.reloadBtn.addEventListener('click', () => {
                     state.page = 1;
@@ -2914,13 +3293,14 @@
 
                 dom.pingBtn.addEventListener('click', pingServer);
                 dom.releaseBuildAllowBtn.addEventListener('click', () => {
-                    executeReleaseBuildActionWithConfirm(dom.releaseBuildInput.value, true);
+                    executeReleaseBuildActionWithConfirm(dom.releaseBuildInput.value, true, dom.releaseBuildPluginSelect.value);
                 });
                 dom.releaseBuildDisableBtn.addEventListener('click', () => {
-                    executeReleaseBuildActionWithConfirm(dom.releaseBuildInput.value, false);
+                    executeReleaseBuildActionWithConfirm(dom.releaseBuildInput.value, false, dom.releaseBuildPluginSelect.value);
                 });
                 dom.keywordInput.addEventListener('input', applyLocalFilters);
                 dom.statusSelect.addEventListener('change', applyLocalFilters);
+                dom.pluginSelect.addEventListener('change', applyLocalFilters);
                 dom.expirySelect.addEventListener('change', applyLocalFilters);
                 dom.activeWithinInput.addEventListener('input', applyLocalFilters);
                 dom.tableBody.addEventListener('click', onTableClick);
@@ -2941,12 +3321,26 @@
                 });
             };
 
+            const saveConnection = () => {
+                if (state.loading) return;
+                const next = captureConnection();
+                saveSettings();
+                if (next.baseUrl === activeConnection.baseUrl && next.token === activeConnection.token) return;
+                activeConnection = next;
+                state.page = 1;
+                state.hiddenShopIds.clear();
+                closeSubAccountDetail();
+                clearAdminSnapshot();
+                return loadShops();
+            };
+
             const boot = () => {
                 const settings = readSettings();
                 dom.baseUrlInput.value = String(settings.baseUrl || DEFAULT_BASE_URL);
                 dom.tokenInput.value = String(settings.token || '');
                 dom.rememberTokenInput.checked = settings.rememberToken === true;
                 dom.operatorInput.value = String(settings.operator || '');
+                activeConnection = captureConnection();
                 dom.pageSizeSelect.value = '50';
                 bindEvents();
                 renderStats();
