@@ -1326,6 +1326,24 @@
         </div>
     </div>
 
+    <script>const licenseAdminDates = {
+    inputValue(timestamp) {
+        if (!timestamp) return '';
+        const date = new Date(timestamp);
+        if (!Number.isFinite(date.getTime())) return '';
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${date.getFullYear()}-${month}-${day}`;
+    },
+    endOfDay(value) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return '';
+        const [year, month, day] = value.split('-').map(Number);
+        const date = new Date(year, month - 1, day, 23, 59, 59, 999);
+        if (this.inputValue(date) !== value || date.getTime() <= Date.now()) return '';
+        return date.toISOString();
+    }
+};
+</script>
     <script>
         (() => {
             'use strict';
@@ -1787,16 +1805,6 @@
                     }
                     return String(left.subAccount || '').localeCompare(String(right.subAccount || ''));
                 });
-            };
-
-            const toEndOfDayIso = (dateText = '') => {
-                const text = String(dateText || '').trim();
-                if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return '';
-                const [year, month, day] = text.split('-').map(Number);
-                const date = new Date(year, month - 1, day, 23, 59, 59, 999);
-                const ts = date.getTime();
-                if (!Number.isFinite(ts) || ts <= Date.now()) return '';
-                return date.toISOString();
             };
 
             const normalizeReleaseBuildState = (data = {}) => {
@@ -2363,7 +2371,7 @@
                             <td data-col="auth-expiry">
                                 <div class="expiry-cell">
                                     <div class="expiry-editor">
-                                        <input type="date" data-role="expiry-date-input" value="${escapeHtml(item.authExpiresAt ? item.authExpiresAt.slice(0, 10) : '')}" />
+                                        <input type="date" data-role="expiry-date-input" value="${escapeHtml(licenseAdminDates.inputValue(item.authExpiresAt))}" />
                                         <div class="inline-menu menu-wide" data-role="inline-menu">
                                             <button type="button" class="inline-menu-toggle compact" data-role="inline-menu-toggle" aria-expanded="false">授权时长</button>
                                             <div class="inline-menu-panel" data-role="inline-menu-panel" hidden>
@@ -2679,6 +2687,17 @@
                     method: 'POST',
                     body
                 });
+            };
+
+            const callExpiry = async (shopId, pluginId, authExpiresAt) => {
+                const receipt = await request('/v1/license/admin/expiry', {
+                    method: 'POST', body: { shopId, pluginId, authExpiresAt }
+                });
+                if (receipt.ok !== true || receipt.pluginId !== pluginId || (receipt.shopId !== shopId && receipt.requestedShopId !== shopId)
+                    || receipt.authExpiresAt !== authExpiresAt || typeof receipt.enabled !== 'boolean' || typeof receipt.revoked !== 'boolean') {
+                    throw new Error('期限保存回执待核对，请刷新列表');
+                }
+                return receipt;
             };
 
             const callRevoke = async (shopId, revoked, pluginId = 'pro') => {
@@ -3049,23 +3068,18 @@
                 }
                 if (action === 'set-expire-date') {
                     const dateText = String(context.expireDate || '').trim();
-                    const authExpiresAt = toEndOfDayIso(dateText);
+                    const authExpiresAt = licenseAdminDates.endOfDay(dateText);
                     if (!authExpiresAt) {
                         log(`设置到期日期失败：shopId=${shopId}，请填写有效且晚于当前时间的日期`, 'warn');
                         return;
                     }
-                    await runStoreScopedAllowAction(shopId, `设置到期日期（${dateText}）`, (currentShopId) => callAllow(currentShopId, true, {
-                        pluginId,
-                        authExpiresAt,
-                        applyDefaultExpiry: false
-                    }), pluginId);
+                    await runStoreScopedAllowAction(shopId, `设置到期日期（${dateText}）`, (currentShopId) =>
+                        callExpiry(currentShopId, pluginId, authExpiresAt), pluginId);
                     return;
                 }
                 if (action === 'set-expire-permanent') {
-                    await runStoreScopedAllowAction(shopId, '设置到期日期为永久', (currentShopId) => callAllow(currentShopId, true, { pluginId,
-                        durationKey: 'permanent',
-                        applyDefaultExpiry: false
-                    }), pluginId);
+                    await runStoreScopedAllowAction(shopId, '设置到期日期为永久', (currentShopId) =>
+                        callExpiry(currentShopId, pluginId, ''), pluginId);
                     return;
                 }
                 if (action === 'allow-off') {
